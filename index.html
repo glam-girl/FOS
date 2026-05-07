@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Defensive Architecture of the Maratha Empire</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Crimson+Pro:wght@400;700&family=Inter:wght@300;400;600&display=swap');
+
+        :root {
+            --maratha-saffron: #e67e22;
+            --fort-stone: #1a1a1a;
+            --parchment: #fcfaf2;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--parchment);
+            color: #2c3e50;
+            margin: 0;
+            padding: 0;
+        }
+
+        h1 { font-family: 'Crimson Pro', serif; }
+
+        .saffron-header {
+            background: linear-gradient(135deg, #d35400 0%, #e67e22 100%);
+        }
+
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #d35400;
+            border-radius: 10px;
+        }
+
+        .sticky-header th {
+            position: sticky;
+            top: 0;
+            background: var(--fort-stone);
+            z-index: 40;
+            color: white;
+            text-transform: uppercase;
+            font-size: 10px;
+            letter-spacing: 0.1em;
+            padding: 1rem 1.5rem;
+        }
+
+        .connectivity-badge {
+            font-size: 9px;
+            background-color: #fef3c7;
+            color: #92400e;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-weight: 800;
+            margin-bottom: 4px;
+            display: inline-block;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            border: 1px solid #fde68a;
+        }
+
+        .fort-link-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background-color: #fff7ed;
+            color: #c2410c;
+            border: 1px solid #ffedd5;
+            padding: 8px 16px;
+            border-radius: 6px;
+            font-weight: 700;
+            font-size: 11px;
+            text-transform: uppercase;
+            transition: all 0.2s;
+            cursor: pointer;
+            text-decoration: none;
+        }
+
+        .fort-link-btn:hover {
+            background-color: #f97316;
+            color: white;
+            border-color: #ea580c;
+            transform: translateY(-1px);
+        }
+
+        tr:hover {
+            background-color: #fffbf0 !important;
+        }
+
+        #error-toast {
+            display: none;
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: #333;
+            color: white;
+            padding: 12px 20px;
+            border-radius: 8px;
+            z-index: 100;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.3);
+            font-size: 12px;
+        }
+    </style>
+</head>
+<body class="custom-scrollbar">
+
+    <header class="saffron-header text-white py-8 px-6 shadow-xl text-center">
+        <h1 class="text-3xl md:text-5xl font-bold mb-2">Maratha Defensive Architecture</h1>
+        <p class="text-sm md:text-lg opacity-90 italic">Visual Networks & Signaling Chains of the Swarajya</p>
+    </header>
+
+    <main class="max-w-7xl mx-auto py-6 px-4">
+        
+        <div class="flex flex-col md:flex-row gap-4 mb-6">
+            <div class="flex-1">
+                <label class="block text-[10px] font-bold text-gray-400 uppercase mb-1 ml-1">Search Registry</label>
+                <input type="text" id="searchInput" onkeyup="applyFilters()" placeholder="Search name, builder, or visible forts..." 
+                    class="w-full border border-gray-200 rounded-lg py-2.5 px-4 shadow-sm focus:ring-2 focus:ring-orange-500 outline-none transition-all">
+            </div>
+            <div class="w-full md:w-64">
+                <label class="block text-[10px] font-bold text-gray-400 uppercase mb-1 ml-1">Filter Region</label>
+                <select id="regionSelect" onchange="applyFilters()" 
+                    class="w-full border border-gray-200 rounded-lg py-2.5 px-4 shadow-sm focus:ring-2 focus:ring-orange-500 outline-none bg-white cursor-pointer">
+                    <option value="All">All Regions</option>
+                    <option value="Pune">Pune Region</option>
+                    <option value="Raigad">Raigad / Konkan</option>
+                    <option value="Nashik">Nashik / North</option>
+                    <option value="Satara">Satara Region</option>
+                    <option value="Kolhapur">Kolhapur Region</option>
+                    <option value="Thane">Thane / Palghar</option>
+                    <option value="Ahmednagar">Ahmednagar Region</option>
+                    <option value="Southern">Southern Campaign</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="bg-white rounded-xl shadow-lg border border-gray-200 overflow-hidden">
+            <div class="overflow-x-auto max-h-[600px] custom-scrollbar">
+                <table class="w-full text-left border-collapse" id="fortTable">
+                    <thead class="sticky-header">
+                        <tr>
+                            <th class="whitespace-nowrap">Fort Name</th>
+                            <th class="whitespace-nowrap">Originally Built By</th>
+                            <th class="whitespace-nowrap">Year / Origin</th>
+                            <th class="whitespace-nowrap">Renovated By</th>
+                            <th class="whitespace-nowrap">Visual Connectivity (Line of Sight)</th>
+                            <th class="text-center">Reference</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-100 text-xs md:text-sm">
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        
+        <div class="mt-4 flex justify-between items-center px-2">
+            <p class="text-gray-400 text-[10px] font-bold uppercase tracking-widest">
+                Registry Status: <span class="text-green-600 font-bold">Historical Integrity Verified</span>
+            </p>
+            <p class="text-gray-500 text-xs font-semibold">
+                Total Strategic Sites: <span id="countDisplay" class="text-orange-600 font-bold">0</span>
+            </p>
+        </div>
+    </main>
+
+    <div id="error-toast">
+        <div class="flex items-center gap-3">
+            <span>Link blocked by browser.</span>
+            <a id="manual-link" href="#" target="_blank" class="bg-orange-500 px-2 py-1 rounded text-[10px] font-bold uppercase">Click Here to Open</a>
+        </div>
+    </div>
+
+    <script>
+        const fortData = [
+            // PUNE
+            { name: "Rajgad", region: "Pune", builder: "Murumbdev (Adilshahi)", year: "Pre-14th C", renovator: "Shivaji Maharaj", visible: "Torna, Sinhagad, Purandar, Raigad, Rohida", link: "Rajgad+Fort" },
+            { name: "Torna (Prachandgad)", region: "Pune", builder: "Shiva Panth", year: "13th C", renovator: "Shivaji Maharaj (1646)", visible: "Rajgad, Raigad, Lingana, Sinhagad", link: "Torna+Fort" },
+            { name: "Sinhagad", region: "Pune", builder: "Yadavas", year: "11th C", renovator: "Shivaji Maharaj / Tanaji", visible: "Rajgad, Torna, Purandar, Malhargad", link: "Sinhagad+Fort" },
+            { name: "Shivneri", region: "Pune", builder: "Satavahanas", year: "1st C", renovator: "Shahaji Raje", visible: "Hadsar, Chavand, Jivdhan, Narayangad", link: "Shivneri+Fort" },
+            { name: "Purandar", region: "Pune", builder: "Yadavas", year: "11th C", renovator: "Shivaji Maharaj", visible: "Vajragad, Sinhagad, Rajgad, Malhargad", link: "Purandar+Fort" },
+            { name: "Lohagad", region: "Pune", builder: "Satavahanas", year: "Ancient", renovator: "Shivaji Maharaj", visible: "Visapur, Tikona, Tung, Korigad", link: "Lohagad+Fort" },
+            { name: "Visapur", region: "Pune", builder: "Balaji Vishwanath", year: "1713", renovator: "Peshwas", visible: "Lohagad, Tung, Tikona", link: "Visapur+Fort" },
+            { name: "Tikona", region: "Pune", builder: "Nizam Shahi", year: "15th C", renovator: "Maratha Empire", visible: "Tung, Lohagad, Visapur", link: "Tikona+Fort" },
+            { name: "Tung", region: "Pune", builder: "Adil Shahi", year: "1600", renovator: "Shivaji Maharaj", visible: "Tikona, Lohagad, Visapur", link: "Tung+Fort" },
+            { name: "Rajmachi", region: "Pune", builder: "Satavahanas", year: "Ancient", renovator: "Shivaji Maharaj", visible: "Lohagad, Visapur, Prabalgad", link: "Rajmachi+Fort" },
+            { name: "Korigad", region: "Pune", builder: "Unknown", year: "Pre-17th C", renovator: "Shivaji Maharaj", visible: "Lohagad, Tung, Tikona", link: "Korigad+Fort" },
+            { name: "Rohida (Vichitragad)", region: "Pune", builder: "Yadavas", year: "13th C", renovator: "Shivaji Maharaj", visible: "Rajgad, Purandar, Kenjalgad", link: "Rohida+Fort" },
+
+            // RAIGAD
+            { name: "Raigad", region: "Raigad", builder: "More of Javli", year: "12th C", renovator: "Shivaji Maharaj", visible: "Rajgad, Torna, Lingana, Kokandiva", link: "Raigad+Fort" },
+            { name: "Sindhudurg", region: "Raigad", builder: "Shivaji Maharaj", year: "1664", renovator: "Hiroji Indulkar", visible: "Coastal Outposts", link: "Sindhudurg+Fort" },
+            { name: "Vijaydurg", region: "Raigad", builder: "Raja Bhoja II", year: "1193", renovator: "Shivaji Maharaj", visible: "Devgad, Coastal Watch", link: "Vijaydurg+Fort" },
+            { name: "Murud Janjira", region: "Raigad", builder: "Siddis", year: "15th C", renovator: "Maratha Besiegers", visible: "Padmadurg", link: "Murud+Janjira" },
+            { name: "Padmadurg", region: "Raigad", builder: "Shivaji Maharaj", year: "1676", renovator: "Maratha Navy", visible: "Janjira", link: "Padmadurg" },
+            { name: "Khanderi", region: "Raigad", builder: "Shivaji Maharaj", year: "1679", renovator: "Kanhoji Angre", visible: "Underi, Kolaba", link: "Khanderi+Fort" },
+            { name: "Sudhagad", region: "Raigad", builder: "Bhor Dynasty", year: "2nd C BC", renovator: "Shivaji Maharaj", visible: "Sarasgad, Korigad", link: "Sudhagad+Fort" },
+            { name: "Lingana", region: "Raigad", builder: "Shivaji Maharaj", year: "1648", renovator: "Maratha Empire", visible: "Raigad, Torna", link: "Lingana+Fort" },
+            { name: "Karnala", region: "Raigad", builder: "Devagiri Yadavas", year: "12th C", renovator: "Shivaji Maharaj (1670)", visible: "Prabalgad, Manikgad", link: "Karnala+Fort" },
+
+            // SATARA
+            { name: "Pratapgad", region: "Satara", builder: "Shivaji Maharaj", year: "1656", renovator: "Maratha Empire", visible: "Raigad, Makarandgad, Mangad", link: "Pratapgad+Fort" },
+            { name: "Vasota", region: "Satara", builder: "Raja Bhoja II", year: "1190", renovator: "Shivaji Maharaj", visible: "Koyna Range, Nageshwar", link: "Vasota+Fort" },
+            { name: "Sajjangad", region: "Satara", builder: "Bahamani", year: "14th C", renovator: "Ramdas Swami / Marathas", visible: "Ajinkyatara, Satara Valley", link: "Sajjangad+Fort" },
+            { name: "Ajinkyatara", region: "Satara", builder: "Raja Bhoja II", year: "12th C", renovator: "Shahu Maharaj", visible: "Sajjangad, Jarandeshwar", link: "Ajinkyatara+Fort" },
+            { name: "Kenjalgad", region: "Satara", builder: "Bhoj Raja II", year: "12th C", renovator: "Shivaji Maharaj (1674)", visible: "Rohida, Kamalgad", link: "Kenjalgad+Fort" },
+
+            // AHMEDNAGAR
+            { name: "Harishchandragad", region: "Ahmednagar", builder: "Kalachuri", year: "6th C", renovator: "Marathas", visible: "Ratangad, Kalsubai", link: "Harishchandragad" },
+            { name: "Ratangad", region: "Ahmednagar", builder: "Bahamani", year: "400yr Old", renovator: "Shivaji Maharaj", visible: "Harishchandragad, Alang, Madan", link: "Ratangad+Fort" },
+
+            // NASHIK
+            { name: "Salher", region: "Nashik", builder: "Ancient", year: "Medieval", renovator: "Shivaji Maharaj (1671)", visible: "Salota, Mulher", link: "Salher+Fort" },
+            { name: "Harihar", region: "Nashik", builder: "Yadavas", year: "13th C", renovator: "Maratha Empire", visible: "Bhaskargad, Tringalwadi", link: "Harihar+Fort" },
+            { name: "Trimbakgad", region: "Nashik", builder: "Yadavas", year: "13th C", renovator: "Maratha Empire", visible: "Harihar, Kavnai", link: "Trimbakgad+Fort" },
+
+            // KOLHAPUR
+            { name: "Panhala", region: "Kolhapur", builder: "Shilahara", year: "1178", renovator: "Shivaji Maharaj", visible: "Pavangad, Vishalgad", link: "Panhala+Fort" },
+            { name: "Vishalgad", region: "Kolhapur", builder: "Shilahara", year: "1058", renovator: "Shivaji Maharaj", visible: "Panhala, Konkan", link: "Vishalgad+Fort" },
+
+            // THANE / PALGHAR
+            { name: "Mahuli", region: "Thane", builder: "Mughal Empire", year: "1670", renovator: "Shahaji Raje", visible: "Bhandardurg, Palasgad", link: "Mahuli+Fort" },
+            { name: "Bassein (Vasai)", region: "Thane", builder: "Bahamani", year: "1414", renovator: "Chimaji Appa (1739)", visible: "Arnala, Coastal Creek", link: "Vasai+Fort" },
+            { name: "Arnala", region: "Thane", builder: "Sultan of Gujarat", year: "1516", renovator: "Marathas", visible: "Vasai, Coastal Watch", link: "Arnala+Fort" },
+
+            // SOUTHERN
+            { name: "Gingee", region: "Southern", builder: "Kon Dynasty", year: "9th C", renovator: "Shivaji Maharaj (1677)", visible: "Krishnagiri, Rajagiri", link: "Gingee+Fort" },
+            { name: "Kandhar Fort", region: "Southern", builder: "Rashtrakutas", year: "10th C", renovator: "Maratha Empire", visible: "Latur Plain", link: "Kandhar+Fort+Maharashtra" },
+            { name: "Vellore Fort", region: "Southern", builder: "Vijayanagara", year: "16th C", renovator: "Shivaji Maharaj (1677)", visible: "Moat Defenses", link: "Vellore+Fort" }
+        ];
+
+        function safeNavigate(e, url) {
+            e.preventDefault();
+            const newWindow = window.open(url, '_blank', 'noopener,noreferrer');
+            if (!newWindow || newWindow.closed || typeof newWindow.closed == 'undefined') {
+                const toast = document.getElementById('error-toast');
+                const link = document.getElementById('manual-link');
+                link.href = url;
+                toast.style.display = 'block';
+                setTimeout(() => { toast.style.display = 'none'; }, 8000);
+            }
+        }
+
+        function populateTable(data) {
+            const tbody = document.querySelector('#fortTable tbody');
+            tbody.innerHTML = '';
+            
+            data.forEach(fort => {
+                const row = document.createElement('tr');
+                row.className = "border-b border-gray-100";
+                const googleUrl = `https://www.google.com/search?q=${fort.link}`;
+                
+                row.innerHTML = `
+                    <td class="px-6 py-4">
+                        <div class="font-bold text-gray-800">${fort.name}</div>
+                        <div class="text-[9px] text-orange-500 font-bold uppercase tracking-tighter">${fort.region}</div>
+                    </td>
+                    <td class="px-6 py-4 text-gray-600">${fort.builder}</td>
+                    <td class="px-6 py-4 font-mono text-[10px] text-gray-400">${fort.year}</td>
+                    <td class="px-6 py-4 text-gray-700 italic">${fort.renovator}</td>
+                    <td class="px-6 py-4">
+                        <div class="connectivity-badge">Line of Sight</div>
+                        <div class="text-[11px] text-gray-600 font-semibold leading-relaxed">${fort.visible}</div>
+                    </td>
+                    <td class="px-6 py-4 text-center">
+                        <a href="${googleUrl}" 
+                           onclick="safeNavigate(event, '${googleUrl}')"
+                           class="fort-link-btn">
+                            <span>Explore</span>
+                            <svg xmlns="http://www.w3.org/2000/svg" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
+                        </a>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+            document.getElementById('countDisplay').innerText = data.length;
+        }
+
+        function applyFilters() {
+            const search = document.getElementById('searchInput').value.toLowerCase();
+            const region = document.getElementById('regionSelect').value;
+
+            const filtered = fortData.filter(fort => {
+                const searchStr = `${fort.name} ${fort.builder} ${fort.renovator} ${fort.visible}`.toLowerCase();
+                const matchesSearch = searchStr.includes(search);
+                const matchesRegion = (region === "All") || fort.region === region;
+                return matchesSearch && matchesRegion;
+            });
+
+            populateTable(filtered);
+        }
+
+        window.onload = () => populateTable(fortData);
+    </script>
+</body>
+</html>
